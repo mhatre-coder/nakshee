@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(title=${product.name})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="breadcrumb-bar">
+  <div class="container">
+    <a th:href="@{/}">Home</a> <span>/</span>
+    <a th:href="@{/collections/{slug}(slug=${product.category?.slug})}"
+       th:text="${product.category?.name}">Category</a>
+    <span>/</span>
+    <span th:text="${product.name}">Product</span>
+  </div>
+</div>
+
+<div class="product-detail-layout container">
+
+  <!-- ── IMAGE GALLERY ──────────────────────────────────────────────────── -->
+  <div class="product-gallery">
+    <div class="gallery-thumbs">
+      <div th:each="img, i : ${product.images}" class="gallery-thumb"
+           th:classappend="${i.index == 0} ? ' active' : ''"
+           th:onclick="'setMain(\'' + ${img} + '\', this)'">
+        <img th:src="${img}" th:alt="${product.name}"/>
+      </div>
+    </div>
+    <div class="gallery-main">
+      <img id="mainImage" th:src="${product.primaryImage}" th:alt="${product.name}"/>
+      <button class="zoom-btn" id="zoomBtn"><i class="fas fa-search-plus"></i></button>
+    </div>
+  </div>
+
+  <!-- ── PRODUCT INFO ───────────────────────────────────────────────────── -->
+  <div class="product-detail-info">
+    <div class="product-badges-inline">
+      <span class="badge badge-new" th:if="${product.newArrival}">New Arrival</span>
+      <span class="badge badge-sale" th:if="${product.onSale}">On Sale</span>
+    </div>
+
+    <p class="product-brand" th:text="${product.category?.name}">Category</p>
+    <h1 class="detail-title" th:text="${product.name}">Product Name</h1>
+
+    <!-- Rating -->
+    <div class="detail-rating" th:if="${product.reviewCount > 0}">
+      <div class="stars-large">
+        <span th:each="i : ${#numbers.sequence(1,5)}">
+          <i th:class="${i <= product.averageRating} ? 'fas fa-star' : 'far fa-star'"></i>
+        </span>
+      </div>
+      <a href="#reviews" class="rating-link"
+         th:text="${#numbers.formatDecimal(product.averageRating,1,1)} + ' (' + ${product.reviewCount} + ' reviews)'">
+        4.5 (12 reviews)</a>
+    </div>
+
+    <!-- Price -->
+    <div class="detail-price">
+      <span class="detail-mrp" th:if="${product.mrp != null}"
+            th:text="'₹' + ${product.mrp}">₹1299</span>
+      <span class="detail-selling" th:text="'₹' + ${product.price}">₹999</span>
+      <span class="detail-discount badge badge-discount"
+            th:if="${product.discountPercentage > 0}"
+            th:text="${product.discountPercentage} + '% Off'">20% Off</span>
+    </div>
+    <p class="tax-note">Inclusive of all taxes. Free delivery on orders above ₹999.</p>
+
+    <!-- Color -->
+    <div class="detail-section" th:if="${product.color}">
+      <p class="detail-label">Colour: <strong th:text="${product.color}">Blue</strong></p>
+    </div>
+
+    <!-- Size Selector -->
+    <div class="detail-section" th:if="${not #lists.isEmpty(product.availableSizes)}">
+      <div class="size-header">
+        <p class="detail-label">Select Size:</p>
+        <a href="#" class="size-guide-link"><i class="fas fa-ruler"></i> Size Guide</a>
+      </div>
+      <div class="size-selector" id="sizeSelector">
+        <button type="button" class="size-btn"
+                th:each="sz : ${product.availableSizes}"
+                th:text="${sz}"
+                th:onclick="selectSize(this, '" + ${sz} + "')"
+                onclick="selectSize(this)">M</button>
+      </div>
+      <p class="size-error" id="sizeError" style="display:none;color:red;font-size:0.85rem;margin-top:0.5rem">
+        Please select a size</p>
+    </div>
+
+    <!-- Quantity -->
+    <div class="detail-section">
+      <p class="detail-label">Quantity:</p>
+      <div class="qty-selector">
+        <button type="button" onclick="changeQty(-1)" class="qty-btn">−</button>
+        <input type="number" id="qtyInput" value="1" min="1" max="10" class="qty-input" readonly/>
+        <button type="button" onclick="changeQty(1)" class="qty-btn">+</button>
+      </div>
+    </div>
+
+    <!-- Add to Cart / Wishlist -->
+    <div class="detail-cta" id="detailCta">
+      <form th:action="@{/cart/add}" method="post" id="addToCartForm">
+        <input type="hidden" name="productId" th:value="${product.id}"/>
+        <input type="hidden" name="size" id="selectedSize" value="M"/>
+        <input type="hidden" name="quantity" id="selectedQty" value="1"/>
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <button type="submit" class="btn-add-cart-large">
+          <i class="fas fa-shopping-bag"></i> Add to Cart
+        </button>
+      </form>
+      <form th:action="@{/account/wishlist/toggle}" method="post" sec:authorize="isAuthenticated()">
+        <input type="hidden" name="productId" th:value="${product.id}"/>
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <button type="submit" class="btn-wishlist-large">
+          <i class="far fa-heart"></i> Wishlist
+        </button>
+      </form>
+      <a th:href="@{/login}" class="btn-wishlist-large" sec:authorize="isAnonymous()">
+        <i class="far fa-heart"></i> Wishlist
+      </a>
+    </div>
+
+    <!-- Product highlights -->
+    <div class="product-highlights">
+      <div class="highlight"><i class="fas fa-shipping-fast"></i> Free Delivery on orders above ₹999</div>
+      <div class="highlight"><i class="fas fa-undo-alt"></i> Easy 7-day returns &amp; exchange</div>
+      <div class="highlight"><i class="fas fa-tshirt"></i> <span th:text="'Fabric: ' + ${product.fabric}">Fabric: Cotton</span></div>
+      <div class="highlight" th:if="${product.occasion}">
+        <i class="fas fa-star"></i> <span th:text="'Occasion: ' + ${product.occasion}">Occasion</span>
+      </div>
+    </div>
+
+    <!-- Description Tabs -->
+    <div class="product-tabs">
+      <div class="tab-headers">
+        <button class="tab-btn active" onclick="switchTab(this,'desc')">Description</button>
+        <button class="tab-btn" onclick="switchTab(this,'details')">Details</button>
+        <button class="tab-btn" onclick="switchTab(this,'care')">Care</button>
+      </div>
+      <div id="tab-desc" class="tab-content active">
+        <p th:text="${product.description}">Product description...</p>
+      </div>
+      <div id="tab-details" class="tab-content">
+        <table class="detail-table">
+          <tr th:if="${product.fabric}"><td>Fabric</td><td th:text="${product.fabric}"></td></tr>
+          <tr th:if="${product.color}"><td>Colour</td><td th:text="${product.color}"></td></tr>
+          <tr th:if="${product.pattern}"><td>Pattern</td><td th:text="${product.pattern}"></td></tr>
+          <tr th:if="${product.occasion}"><td>Occasion</td><td th:text="${product.occasion}"></td></tr>
+          <tr th:if="${product.sleeveType}"><td>Sleeve</td><td th:text="${product.sleeveType}"></td></tr>
+          <tr><td>Available Sizes</td><td th:text="${#strings.listJoin(product.availableSizes, ', ')}"></td></tr>
+        </table>
+      </div>
+      <div id="tab-care" class="tab-content">
+        <ul class="care-list">
+          <li><i class="fas fa-tint"></i> Hand wash or gentle machine wash</li>
+          <li><i class="fas fa-temperature-low"></i> Use cold water, do not bleach</li>
+          <li><i class="fas fa-iron"></i> Iron on medium heat</li>
+          <li><i class="fas fa-ban"></i> Do not dry in direct sunlight</li>
+          <li><i class="fas fa-store"></i> Dry clean recommended for embroidered pieces</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── REVIEWS ─────────────────────────────────────────────────────────── -->
+<section class="section container" id="reviews">
+  <h2 class="reviews-title">Customer Reviews <span th:text="'(' + ${#lists.size(reviews)} + ')'"></span></h2>
+  <div class="reviews-layout">
+    <div class="reviews-list">
+      <div th:if="${#lists.isEmpty(reviews)}" class="no-reviews">
+        <p>No reviews yet. Be the first to review!</p>
+      </div>
+      <div th:each="review : ${reviews}" class="review-card">
+        <div class="review-header">
+          <div class="review-stars">
+            <span th:each="i : ${#numbers.sequence(1,5)}">
+              <i th:class="${i <= review.rating} ? 'fas fa-star' : 'far fa-star'"></i>
+            </span>
+          </div>
+          <strong th:text="${review.user?.firstName + ' ' + review.user?.lastName}">User</strong>
+          <span class="review-date" th:text="${#temporals.format(review.createdAt,'dd MMM yyyy')}">Date</span>
+        </div>
+        <h4 th:text="${review.title}">Review Title</h4>
+        <p th:text="${review.comment}">Review comment...</p>
+      </div>
+    </div>
+
+    <!-- Write Review Form -->
+    <div class="review-form-card" sec:authorize="isAuthenticated()">
+      <h3>Write a Review</h3>
+      <div th:if="${reviewSuccess}" class="alert alert-success" th:text="${reviewSuccess}"></div>
+      <div th:if="${reviewError}" class="alert alert-error" th:text="${reviewError}"></div>
+      <form th:action="@{/account/review}" method="post">
+        <input type="hidden" name="productId" th:value="${product.id}"/>
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <div class="form-group">
+          <label>Rating *</label>
+          <div class="star-picker" id="starPicker">
+            <i class="far fa-star" data-val="1" onclick="setRating(1)"></i>
+            <i class="far fa-star" data-val="2" onclick="setRating(2)"></i>
+            <i class="far fa-star" data-val="3" onclick="setRating(3)"></i>
+            <i class="far fa-star" data-val="4" onclick="setRating(4)"></i>
+            <i class="far fa-star" data-val="5" onclick="setRating(5)"></i>
+          </div>
+          <input type="hidden" name="rating" id="ratingInput" value="5"/>
+        </div>
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" name="title" placeholder="Summarise your review" class="form-control"/>
+        </div>
+        <div class="form-group">
+          <label>Review *</label>
+          <textarea name="comment" rows="4" placeholder="Share your experience..." class="form-control" required></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Submit Review</button>
+      </form>
+    </div>
+    <div class="review-form-card" sec:authorize="isAnonymous()">
+      <p>Please <a th:href="@{/login}">login</a> to write a review.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── RELATED PRODUCTS ────────────────────────────────────────────────── -->
+<section class="section bg-light" th:if="${not #lists.isEmpty(related)}">
+  <div class="section-header container">
+    <h2>You May Also Like</h2>
+  </div>
+  <div class="products-grid container">
+    <div th:each="p : ${related}" class="product-card">
+      <div class="product-img-wrap">
+        <a th:href="@{/products/{slug}(slug=${p.slug})}">
+          <img th:src="${p.primaryImage}" th:alt="${p.name}" loading="lazy"/>
+        </a>
+        <div class="product-badges">
+          <span class="badge badge-discount" th:if="${p.discountPercentage > 0}"
+                th:text="${p.discountPercentage} + '% Off'"></span>
+        </div>
+      </div>
+      <div class="product-info">
+        <h3 class="product-name">
+          <a th:href="@{/products/{slug}(slug=${p.slug})}" th:text="${p.name}">Name</a>
+        </h3>
+        <div class="product-price">
+          <span class="price" th:text="'₹' + ${p.price}">₹999</span>
+          <span class="mrp" th:if="${p.mrp != null}" th:text="'₹' + ${p.mrp}">₹1299</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+<script>
+  let selectedSize = 'M';
+  function selectSize(btn, sz) {
+    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedSize = btn.textContent.trim();
+    document.getElementById('selectedSize').value = selectedSize;
+    document.getElementById('sizeError').style.display = 'none';
+  }
+  function changeQty(delta) {
+    const inp = document.getElementById('qtyInput');
+    let val = parseInt(inp.value) + delta;
+    if (val < 1) val = 1;
+    if (val > 10) val = 10;
+    inp.value = val;
+    document.getElementById('selectedQty').value = val;
+  }
+  function setMain(src, thumb) {
+    document.getElementById('mainImage').src = src;
+    document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+    thumb.classList.add('active');
+  }
+  function switchTab(btn, id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + id).classList.add('active');
+  }
+  function setRating(val) {
+    document.getElementById('ratingInput').value = val;
+    document.querySelectorAll('#starPicker i').forEach((s, i) => {
+      s.className = i < val ? 'fas fa-star' : 'far fa-star';
+    });
+  }
+  // Auto-select first size
+  const firstSize = document.querySelector('.size-btn');
+  if (firstSize) selectSize(firstSize);
+</script>
+</body>
+</html>

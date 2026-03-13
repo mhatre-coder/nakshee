@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <th:block th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title} + ' | Nakshee'">Nakshee</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+  </th:block>
+</head>
+<body>
+
+<!-- ── ANNOUNCEMENT BAR ────────────────────────────────────────────────── -->
+<div th:fragment="announcementBar" class="announcement-bar">
+  <div class="announcement-slider">
+    <span>Buy for ₹2499 &amp; More, Get flat ₹100 Off | Use Code: <strong>SALE100</strong></span>
+    <span class="sep">•</span>
+    <span>Buy for ₹2899 &amp; More, Get flat ₹200 Off | Use Code: <strong>SALE200</strong></span>
+    <span class="sep">•</span>
+    <span>Free Delivery on Orders Above ₹999 🎉</span>
+  </div>
+</div>
+
+<!-- ── NAVBAR ──────────────────────────────────────────────────────────── -->
+<nav th:fragment="navbar" class="navbar" id="mainNav">
+  <div class="nav-top">
+    <div class="nav-left">
+      <button class="hamburger" id="menuToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <div class="nav-center">
+      <a th:href="@{/}" class="logo">
+        <span class="logo-text">Nakshee</span>
+      </a>
+    </div>
+
+    <div class="nav-right">
+      <!-- Search -->
+      <button class="nav-icon" id="searchToggle" aria-label="Search">
+        <i class="fas fa-search"></i>
+      </button>
+
+      <!-- Wishlist -->
+      <a th:href="@{/account/wishlist}" class="nav-icon" sec:authorize="isAuthenticated()" aria-label="Wishlist">
+        <i class="far fa-heart"></i>
+      </a>
+
+      <!-- Account -->
+      <div class="nav-icon dropdown-trigger" aria-label="Account">
+        <i class="far fa-user"></i>
+        <div class="account-dropdown">
+          <div sec:authorize="isAnonymous()">
+            <a th:href="@{/login}">Login</a>
+            <a th:href="@{/register}">Register</a>
+          </div>
+          <div sec:authorize="isAuthenticated()">
+            <a th:href="@{/account}">My Account</a>
+            <a th:href="@{/account/orders}">My Orders</a>
+            <a th:href="@{/account/wishlist}">Wishlist</a>
+            <hr/>
+            <a th:href="@{/logout}">Logout</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cart -->
+      <a th:href="@{/cart}" class="nav-icon cart-icon" aria-label="Cart">
+        <i class="fas fa-shopping-bag"></i>
+        <span class="cart-badge" th:if="${cartCount > 0}" th:text="${cartCount}">0</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Search Bar (hidden by default) -->
+  <div class="search-bar-wrapper" id="searchBar">
+    <form th:action="@{/search}" method="get" class="search-form">
+      <input type="text" name="q" placeholder="Search for kurta sets, sarees, suits..." class="search-input"
+             th:value="${query}" autocomplete="off"/>
+      <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+      <button type="button" class="search-close" id="searchClose"><i class="fas fa-times"></i></button>
+    </form>
+  </div>
+
+  <!-- Main Nav Links -->
+  <div class="nav-links-wrapper" id="navMenu">
+    <ul class="nav-links">
+      <li><a th:href="@{/collections/sale}" class="sale-link">SALE</a></li>
+      <li class="has-dropdown">
+        <a href="#">Shop By Categories <i class="fas fa-chevron-down"></i></a>
+        <div class="mega-menu">
+          <div class="mega-menu-inner">
+            <th:block th:each="cat : ${navCategories}">
+              <a th:href="@{/collections/{slug}(slug=${cat.slug})}" th:text="${cat.name}">Category</a>
+            </th:block>
+          </div>
+        </div>
+      </li>
+      <li><a th:href="@{/collections/new-arrivals}">NEW ARRIVALS</a></li>
+      <li class="has-dropdown">
+        <a href="#">Collections <i class="fas fa-chevron-down"></i></a>
+        <div class="mega-menu">
+          <div class="mega-menu-inner">
+            <a th:href="@{/collections/kurta-sets}">Kurta Sets</a>
+            <a th:href="@{/collections/suits}">Suits</a>
+            <a th:href="@{/collections/sarees}">Sarees</a>
+            <a th:href="@{/collections/lehengas}">Lehengas</a>
+            <a th:href="@{/collections/dresses}">Dresses</a>
+            <a th:href="@{/collections/co-ords}">Co-ords</a>
+            <a th:href="@{/collections/plus-sizes}">Plus Sizes</a>
+            <a th:href="@{/collections/loungewear}">Loungewear</a>
+          </div>
+        </div>
+      </li>
+      <li><a th:href="@{/pages/about-us}">About</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── FOOTER ──────────────────────────────────────────────────────────── -->
+<footer th:fragment="footer">
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h3 class="footer-logo">Nakshee</h3>
+      <p>Celebrating Indian women through timeless fashion. Quality, comfort, and elegance — since 2024.</p>
+      <div class="social-links">
+        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="#" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a th:href="@{/collections/new-arrivals}">New Arrivals</a></li>
+        <li><a th:href="@{/collections/kurta-sets}">Kurta Sets</a></li>
+        <li><a th:href="@{/collections/suits}">Suits</a></li>
+        <li><a th:href="@{/collections/sarees}">Sarees</a></li>
+        <li><a th:href="@{/collections/lehengas}">Lehengas</a></li>
+        <li><a th:href="@{/collections/sale}">Sale</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Customer Care</h4>
+      <ul>
+        <li><a th:href="@{/pages/about-us}">About Us</a></li>
+        <li><a th:href="@{/pages/contact-us}">Contact Us</a></li>
+        <li><a th:href="@{/pages/faq}">FAQs</a></li>
+        <li><a th:href="@{/pages/shipping-policy}">Shipping Policy</a></li>
+        <li><a th:href="@{/pages/return-policy}">Return &amp; Exchange</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>My Account</h4>
+      <ul>
+        <li><a th:href="@{/login}">Login / Register</a></li>
+        <li><a th:href="@{/account/orders}">Track Order</a></li>
+        <li><a th:href="@{/account/wishlist}">Wishlist</a></li>
+        <li><a th:href="@{/cart}">Cart</a></li>
+      </ul>
+      <h4 style="margin-top:1.5rem">Contact Us</h4>
+      <p><i class="fas fa-phone"></i> +91 98765 43210</p>
+      <p><i class="fas fa-envelope"></i> care@nakshee.in</p>
+      <p><i class="fas fa-clock"></i> Mon–Sat, 10am–6pm</p>
+    </div>
+    <div class="footer-col newsletter-col">
+      <h4>Newsletter</h4>
+      <p>Subscribe for exclusive offers, new launches &amp; style updates.</p>
+      <form class="newsletter-form" onsubmit="return false;">
+        <input type="email" placeholder="Enter your email"/>
+        <button type="submit">Subscribe</button>
+      </form>
+      <div class="payment-icons">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa" />
+        <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard" />
+        <img src="https://upload.wikimedia.org/wikipedia/commons/e/e1/UPI-Logo-vector.svg" alt="UPI" />
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 Nakshee. All rights reserved.</p>
+    <div class="footer-bottom-links">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms &amp; Conditions</a>
+      <a href="#">Sitemap</a>
+    </div>
+  </div>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

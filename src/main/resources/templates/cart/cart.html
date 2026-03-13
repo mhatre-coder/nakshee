@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(title='Shopping Cart')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="breadcrumb-bar">
+  <div class="container">
+    <a th:href="@{/}">Home</a> <span>/</span> <span>Cart</span>
+  </div>
+</div>
+
+<div class="cart-layout container">
+
+  <!-- ── EMPTY CART ────────────────────────────────────────────────────── -->
+  <div th:if="${cart == null or #lists.isEmpty(cart.items)}" class="empty-cart">
+    <i class="fas fa-shopping-bag"></i>
+    <h2>Your cart is empty</h2>
+    <p>Looks like you haven't added anything yet.</p>
+    <a th:href="@{/}" class="btn-primary">Continue Shopping</a>
+  </div>
+
+  <!-- ── CART WITH ITEMS ───────────────────────────────────────────────── -->
+  <div th:if="${cart != null and not #lists.isEmpty(cart.items)}" class="cart-with-items">
+
+    <div class="cart-items-col">
+      <div class="cart-header-row">
+        <h2>Shopping Cart <span th:text="'(' + ${cart.totalItems} + ' items)'"></span></h2>
+        <div class="cart-header-badge" th:if="${cartSuccess}" th:text="${cartSuccess}"></div>
+      </div>
+
+      <!-- Applied offer -->
+      <div class="cart-offer-bar" th:if="${cart.subtotal.compareTo(T(java.math.BigDecimal).valueOf(2499)) >= 0}">
+        <i class="fas fa-tag"></i> Yay! You've unlocked <strong>₹200 Off</strong> with code SALE200
+      </div>
+      <div class="cart-offer-bar" th:if="${cart.subtotal.compareTo(T(java.math.BigDecimal).valueOf(2499)) < 0
+                                         and cart.subtotal.compareTo(T(java.math.BigDecimal).valueOf(999)) >= 0}">
+        <i class="fas fa-info-circle"></i> Add ₹<span
+          th:text="${2499 - cart.subtotal.intValue()}"></span> more to unlock ₹200 off!
+      </div>
+
+      <!-- Cart item rows -->
+      <div th:each="item : ${cart.items}" class="cart-item-row">
+        <div class="cart-item-img">
+          <img th:src="${item.product.primaryImage}" th:alt="${item.product.name}"/>
+        </div>
+        <div class="cart-item-details">
+          <p class="cart-item-category" th:text="${item.product.category?.name}">Category</p>
+          <h4 class="cart-item-name">
+            <a th:href="@{/products/{slug}(slug=${item.product.slug})}"
+               th:text="${item.product.name}">Product</a>
+          </h4>
+          <div class="cart-item-meta">
+            <span th:if="${item.size}">Size: <strong th:text="${item.size}">M</strong></span>
+            <span th:if="${item.color}">Colour: <strong th:text="${item.color}">Blue</strong></span>
+          </div>
+          <div class="cart-item-price-row">
+            <span class="cart-item-price" th:text="'₹' + ${item.product.price}">₹999</span>
+            <span class="cart-item-mrp"
+                  th:if="${item.product.mrp != null}"
+                  th:text="'₹' + ${item.product.mrp}">₹1299</span>
+          </div>
+          <div class="cart-item-actions">
+            <form th:action="@{/cart/update}" method="post" class="qty-form">
+              <input type="hidden" name="itemId" th:value="${item.id}"/>
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+              <div class="qty-selector-small">
+                <button type="submit" name="quantity" th:value="${item.quantity - 1}" class="qty-btn">−</button>
+                <span th:text="${item.quantity}">1</span>
+                <button type="submit" name="quantity" th:value="${item.quantity + 1}" class="qty-btn">+</button>
+              </div>
+            </form>
+            <form th:action="@{/cart/remove}" method="post" class="remove-form">
+              <input type="hidden" name="itemId" th:value="${item.id}"/>
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+              <button type="submit" class="btn-remove"><i class="fas fa-trash-alt"></i> Remove</button>
+            </form>
+          </div>
+        </div>
+        <div class="cart-item-total">
+          <span th:text="'₹' + ${item.itemTotal}">₹999</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ORDER SUMMARY ─────────────────────────────────────────────── -->
+    <div class="order-summary-col">
+      <div class="order-summary-card">
+        <h3>Order Summary</h3>
+
+        <div class="summary-row">
+          <span>Total MRP</span>
+          <span th:text="'₹' + ${cart.mrpTotal}">₹1299</span>
+        </div>
+        <div class="summary-row discount-row">
+          <span>Discount on MRP</span>
+          <span class="green" th:text="'−₹' + ${cart.totalDiscount}">−₹300</span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery Charges</span>
+          <span th:if="${cart.subtotal.compareTo(T(java.math.BigDecimal).valueOf(999)) >= 0}" class="green">FREE</span>
+          <span th:if="${cart.subtotal.compareTo(T(java.math.BigDecimal).valueOf(999)) < 0}">₹49</span>
+        </div>
+        <hr/>
+        <div class="summary-row total-row">
+          <span><strong>Total Amount</strong></span>
+          <span><strong th:text="'₹' + ${cart.subtotal}">₹999</strong></span>
+        </div>
+
+        <div class="coupon-section">
+          <input type="text" placeholder="Have a coupon code?" class="coupon-input"/>
+          <button class="btn-apply-coupon">Apply</button>
+        </div>
+
+        <a th:href="@{/checkout}" class="btn-checkout" sec:authorize="isAuthenticated()">
+          Proceed to Checkout <i class="fas fa-arrow-right"></i>
+        </a>
+        <a th:href="@{/login}" class="btn-checkout" sec:authorize="isAnonymous()">
+          Login to Checkout <i class="fas fa-arrow-right"></i>
+        </a>
+
+        <div class="secure-payment-note">
+          <i class="fas fa-lock"></i> 100% Secure Payment
+          <div class="payment-icons-small">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa" height="16"/>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="MC" height="16"/>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/e/e1/UPI-Logo-vector.svg" alt="UPI" height="16"/>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

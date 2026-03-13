@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='My Orders')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="account-layout container">
+  <aside class="account-sidebar">
+    <div class="account-avatar">
+      <div class="avatar-circle">O</div>
+      <div><strong>My Account</strong></div>
+    </div>
+    <nav class="account-nav">
+      <a th:href="@{/account}" class="account-nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a th:href="@{/account/orders}" class="account-nav-link active"><i class="fas fa-box"></i> My Orders</a>
+      <a th:href="@{/account/wishlist}" class="account-nav-link"><i class="far fa-heart"></i> Wishlist</a>
+      <a th:href="@{/account/profile}" class="account-nav-link"><i class="fas fa-user-edit"></i> Profile</a>
+      <a th:href="@{/logout}" class="account-nav-link logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+  <main class="account-main">
+    <h2>My Orders</h2>
+    <div th:if="${#lists.isEmpty(orders)}" class="empty-state-small">
+      <i class="fas fa-box-open"></i>
+      <p>No orders placed yet.</p>
+      <a th:href="@{/}" class="btn-primary-sm">Shop Now</a>
+    </div>
+    <div th:each="order : ${orders}" class="order-card">
+      <div class="order-card-header">
+        <div>
+          <strong th:text="'Order #' + ${order.orderNumber}">Order</strong>
+          <p th:text="'Placed on ' + ${#temporals.format(order.createdAt,'dd MMM yyyy')}">Date</p>
+        </div>
+        <div>
+          <span th:class="'order-status status-' + ${#strings.toLowerCase(order.status)}"
+                th:text="${order.status}">PLACED</span>
+          <strong th:text="'₹' + ${order.finalAmount}">₹999</strong>
+        </div>
+      </div>
+      <div class="order-card-items">
+        <div th:each="item : ${order.items}" class="order-item-mini">
+          <img th:src="${item.product.primaryImage}" th:alt="${item.product.name}"/>
+          <div>
+            <p th:text="${item.product.name}">Product</p>
+            <small th:text="'Qty: ' + ${item.quantity} + (item.size != null ? ' | Size: ' + ${item.size} : '')"></small>
+          </div>
+          <span th:text="'₹' + ${item.price}">₹999</span>
+        </div>
+      </div>
+      <div class="order-card-footer">
+        <a th:href="@{/account/orders/{id}(id=${order.id})}" class="btn-link-small">View Details</a>
+        <span th:if="${order.trackingNumber}" th:text="'Tracking: ' + ${order.trackingNumber}"
+              class="tracking-num"></span>
+      </div>
+    </div>
+  </main>
+</div>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

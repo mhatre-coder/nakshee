@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(title=${category != null ? category.name : 'Collections'})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+  <div class="container">
+    <a th:href="@{/}">Home</a>
+    <span>/</span>
+    <span th:text="${category != null ? category.name : 'Collections'}">Collections</span>
+  </div>
+</div>
+
+<div class="collection-layout container">
+  <!-- ── FILTERS SIDEBAR ──────────────────────────────────────────────── -->
+  <aside class="filters-sidebar" id="filtersSidebar">
+    <div class="filters-header">
+      <h3>Filters</h3>
+      <button class="filters-close" id="filtersClose"><i class="fas fa-times"></i></button>
+    </div>
+
+    <form th:action="@{/collections/{slug}(slug=${slug})}" method="get" id="filterForm">
+      <input type="hidden" name="sort" th:value="${sort}"/>
+
+      <!-- Price Filter -->
+      <div class="filter-group">
+        <h4 class="filter-title">Price Range <i class="fas fa-chevron-down"></i></h4>
+        <div class="filter-body">
+          <div class="price-inputs">
+            <input type="number" name="minPrice" placeholder="Min ₹" th:value="${minPrice}" class="price-input"/>
+            <span>—</span>
+            <input type="number" name="maxPrice" placeholder="Max ₹" th:value="${maxPrice}" class="price-input"/>
+          </div>
+          <div class="price-ranges">
+            <label><input type="radio" name="priceRange" value="0-500" onchange="setPriceRange(0,500)"/> Under ₹500</label>
+            <label><input type="radio" name="priceRange" value="500-999" onchange="setPriceRange(500,999)"/> ₹500 – ₹999</label>
+            <label><input type="radio" name="priceRange" value="1000-1999" onchange="setPriceRange(1000,1999)"/> ₹1000 – ₹1999</label>
+            <label><input type="radio" name="priceRange" value="2000-4999" onchange="setPriceRange(2000,4999)"/> ₹2000 – ₹4999</label>
+            <label><input type="radio" name="priceRange" value="5000+" onchange="setPriceRange(5000,null)"/> ₹5000+</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="filter-group">
+        <h4 class="filter-title">Category <i class="fas fa-chevron-down"></i></h4>
+        <div class="filter-body">
+          <div th:each="cat : ${navCategories}" class="filter-check">
+            <label>
+              <input type="radio" name="category" th:value="${cat.slug}"
+                     th:checked="${cat.slug == slug}"
+                     onchange="document.getElementById('filterForm').action='/collections/'+this.value; document.getElementById('filterForm').submit();"/>
+              <span th:text="${cat.name}">Category</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-apply-filter">Apply Filters</button>
+      <a th:href="@{/collections/{slug}(slug=${slug})}" class="btn-clear-filter">Clear All</a>
+    </form>
+  </aside>
+
+  <!-- ── PRODUCT LISTING ──────────────────────────────────────────────── -->
+  <main class="products-main">
+    <div class="collection-top">
+      <div class="collection-info">
+        <h1 th:text="${category != null ? category.name : 'All Products'}">Category</h1>
+        <p class="product-count"
+           th:text="${products.totalElements} + ' products'">0 products</p>
+      </div>
+      <div class="collection-controls">
+        <button class="btn-filter-toggle" id="filterToggle">
+          <i class="fas fa-sliders-h"></i> Filters
+        </button>
+        <div class="sort-wrapper">
+          <label for="sortSelect">Sort:</label>
+          <select id="sortSelect" onchange="changeSort(this.value)" class="sort-select">
+            <option value="newest" th:selected="${sort == 'newest'}">Newest First</option>
+            <option value="price-asc" th:selected="${sort == 'price-asc'}">Price: Low to High</option>
+            <option value="price-desc" th:selected="${sort == 'price-desc'}">Price: High to Low</option>
+            <option value="popular" th:selected="${sort == 'popular'}">Most Popular</option>
+            <option value="rating" th:selected="${sort == 'rating'}">Best Rated</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="products-grid" th:if="${not #lists.isEmpty(products.content)}">
+      <div th:each="product : ${products.content}" class="product-card">
+        <div class="product-img-wrap">
+          <a th:href="@{/products/{slug}(slug=${product.slug})}">
+            <img th:src="${product.primaryImage}" th:alt="${product.name}" loading="lazy"/>
+          </a>
+          <div class="product-badges">
+            <span class="badge badge-new" th:if="${product.newArrival}">New</span>
+            <span class="badge badge-sale" th:if="${product.onSale}">Sale</span>
+            <span class="badge badge-discount"
+                  th:if="${product.discountPercentage > 0}"
+                  th:text="${product.discountPercentage} + '% Off'"></span>
+          </div>
+          <div class="product-actions">
+            <a th:href="@{/products/{slug}(slug=${product.slug})}" class="btn-wishlist" title="Quick View">
+              <i class="fas fa-eye"></i>
+            </a>
+            <form th:action="@{/account/wishlist/toggle}" method="post" sec:authorize="isAuthenticated()">
+              <input type="hidden" name="productId" th:value="${product.id}"/>
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+              <button type="submit" class="btn-wishlist" title="Wishlist"><i class="far fa-heart"></i></button>
+            </form>
+          </div>
+        </div>
+        <div class="product-info">
+          <p class="product-category" th:text="${product.category?.name}">Category</p>
+          <h3 class="product-name">
+            <a th:href="@{/products/{slug}(slug=${product.slug})}" th:text="${product.name}">Product Name</a>
+          </h3>
+          <div class="star-rating" th:if="${product.reviewCount > 0}">
+            <span th:each="i : ${#numbers.sequence(1,5)}">
+              <i th:class="${i <= product.averageRating} ? 'fas fa-star' : 'far fa-star'"></i>
+            </span>
+            <span class="review-count" th:text="'(' + ${product.reviewCount} + ')'"></span>
+          </div>
+          <div class="product-price">
+            <span class="price" th:text="'₹' + ${product.price}">₹999</span>
+            <span class="mrp" th:if="${product.mrp != null}" th:text="'₹' + ${product.mrp}">₹1299</span>
+          </div>
+          <!-- Size preview -->
+          <div class="size-preview">
+            <span th:each="sz, iter : ${product.availableSizes}" th:if="${iter.index < 5}"
+                  class="size-chip" th:text="${sz}">M</span>
+          </div>
+        </div>
+        <form th:action="@{/cart/add}" method="post" class="add-to-cart-form">
+          <input type="hidden" name="productId" th:value="${product.id}"/>
+          <input type="hidden" name="size" value="M"/>
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+          <button type="submit" class="btn-add-cart">Add to Cart</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" th:if="${#lists.isEmpty(products.content)}">
+      <i class="fas fa-search"></i>
+      <h3>No products found</h3>
+      <p>Try adjusting your filters or browse other categories.</p>
+      <a th:href="@{/}" class="btn-primary">Continue Shopping</a>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" th:if="${totalPages > 1}">
+      <a th:href="@{/collections/{slug}(slug=${slug},page=${currentPage-1},sort=${sort})}"
+         th:class="${currentPage == 0} ? 'page-btn disabled' : 'page-btn'"
+         th:if="${currentPage > 0}">
+        <i class="fas fa-chevron-left"></i>
+      </a>
+      <span th:each="i : ${#numbers.sequence(0, totalPages-1)}">
+        <a th:href="@{/collections/{slug}(slug=${slug},page=${i},sort=${sort})}"
+           th:text="${i+1}"
+           th:class="${i == currentPage} ? 'page-btn active' : 'page-btn'"></a>
+      </span>
+      <a th:href="@{/collections/{slug}(slug=${slug},page=${currentPage+1},sort=${sort})}"
+         th:class="${currentPage == totalPages-1} ? 'page-btn disabled' : 'page-btn'"
+         th:if="${currentPage < totalPages-1}">
+        <i class="fas fa-chevron-right"></i>
+      </a>
+    </div>
+  </main>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+<script th:inline="javascript">
+  function changeSort(val) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('sort', val);
+    url.searchParams.set('page', '0');
+    window.location.href = url.toString();
+  }
+  function setPriceRange(min, max) {
+    document.querySelector('[name=minPrice]').value = min;
+    document.querySelector('[name=maxPrice]').value = max || '';
+  }
+  document.getElementById('filterToggle')?.addEventListener('click', () => {
+    document.getElementById('filtersSidebar').classList.add('open');
+  });
+  document.getElementById('filtersClose')?.addEventListener('click', () => {
+    document.getElementById('filtersSidebar').classList.remove('open');
+  });
+</script>
+</body>
+</html>

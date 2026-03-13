@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Order Details')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<div class="account-layout container">
+  <aside class="account-sidebar">
+    <nav class="account-nav">
+      <a th:href="@{/account}" class="account-nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a th:href="@{/account/orders}" class="account-nav-link active"><i class="fas fa-box"></i> My Orders</a>
+      <a th:href="@{/account/wishlist}" class="account-nav-link"><i class="far fa-heart"></i> Wishlist</a>
+      <a th:href="@{/account/profile}" class="account-nav-link"><i class="fas fa-user-edit"></i> Profile</a>
+      <a th:href="@{/logout}" class="account-nav-link logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+  <main class="account-main">
+    <div class="order-detail-header">
+      <a th:href="@{/account/orders}" class="btn-back"><i class="fas fa-arrow-left"></i> Back to Orders</a>
+      <h2 th:text="'Order #' + ${order.orderNumber}">Order</h2>
+    </div>
+
+    <!-- Order Status Track -->
+    <div class="order-tracker">
+      <div th:each="status : ${ {'PLACED','CONFIRMED','SHIPPED','OUT_FOR_DELIVERY','DELIVERED'} }"
+           th:class="'tracker-step' + (${order.status.name() == status or
+                     (order.status.ordinal() > T(com.nakshee.model.Order.Status).valueOf(status).ordinal())} ? ' completed' : '')">
+        <div class="tracker-dot"></div>
+        <span th:text="${status.replace('_',' ')}">PLACED</span>
+      </div>
+    </div>
+
+    <div class="order-detail-grid">
+      <!-- Items -->
+      <div class="order-detail-card">
+        <h3>Items Ordered</h3>
+        <div th:each="item : ${order.items}" class="order-item-full">
+          <img th:src="${item.product.primaryImage}" th:alt="${item.product.name}" class="order-item-img"/>
+          <div class="order-item-info">
+            <p th:text="${item.product.name}">Product</p>
+            <small th:text="'Size: ' + ${item.size} + ' | Qty: ' + ${item.quantity}"></small>
+          </div>
+          <div class="order-item-prices">
+            <span th:text="'₹' + ${item.price}">₹999</span>
+            <small th:text="'×' + ${item.quantity}">×1</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shipping Address -->
+      <div class="order-detail-card">
+        <h3>Delivery Address</h3>
+        <p><strong th:text="${order.shippingName}">Name</strong></p>
+        <p th:text="${order.shippingAddress}">Address</p>
+        <p th:text="${order.shippingCity + ', ' + order.shippingState + ' - ' + order.shippingPincode}">City</p>
+        <p><i class="fas fa-phone"></i> <span th:text="${order.shippingPhone}">Phone</span></p>
+      </div>
+
+      <!-- Payment & Summary -->
+      <div class="order-detail-card">
+        <h3>Payment Details</h3>
+        <div class="summary-row"><span>Payment Method</span><span th:text="${order.paymentMethod}">COD</span></div>
+        <div class="summary-row"><span>Order Total</span><span th:text="'₹' + ${order.totalAmount}">₹999</span></div>
+        <div class="summary-row discount-row"><span>Discount</span><span class="green" th:text="'−₹' + ${order.discountAmount}">−₹0</span></div>
+        <div class="summary-row"><span>Delivery</span><span th:if="${order.deliveryCharge.compareTo(T(java.math.BigDecimal).ZERO) == 0}" class="green">FREE</span><span th:if="${order.deliveryCharge.compareTo(T(java.math.BigDecimal).ZERO) > 0}" th:text="'₹' + ${order.deliveryCharge}">₹49</span></div>
+        <hr/>
+        <div class="summary-row total-row"><strong>Amount Paid</strong><strong th:text="'₹' + ${order.finalAmount}">₹999</strong></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='FAQs')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<div class="page-hero" style="background:linear-gradient(135deg,#d0e8d0,#b0d4b0)">
+  <h1>Frequently Asked Questions</h1>
+</div>
+<div class="static-page container">
+  <div class="faq-list">
+    <div class="faq-item"><h4 onclick="toggleFaq(this)">What is the return policy? <i class="fas fa-chevron-down"></i></h4><div class="faq-answer"><p>We offer a 7-day return/exchange policy from delivery date. Items must be unworn, unwashed, with original tags. Initiate through your account or contact care@nakshee.in.</p></div></div>
+    <div class="faq-item"><h4 onclick="toggleFaq(this)">How long does delivery take? <i class="fas fa-chevron-down"></i></h4><div class="faq-answer"><p>Standard delivery takes 5–7 business days. Express delivery (2–3 days) is available in select cities. You'll receive a tracking link once shipped.</p></div></div>
+    <div class="faq-item"><h4 onclick="toggleFaq(this)">Do you offer Cash on Delivery? <i class="fas fa-chevron-down"></i></h4><div class="faq-answer"><p>Yes! COD is available across most pincodes in India. A nominal COD fee of ₹49 may apply for orders below ₹999.</p></div></div>
+    <div class="faq-item"><h4 onclick="toggleFaq(this)">How do I track my order? <i class="fas fa-chevron-down"></i></h4><div class="faq-answer"><p>Login to your account → My Orders → View Details. You'll also receive SMS/email updates at each stage.</p></div></div>
+    <div class="faq-item"><h4 onclick="toggleFaq(this)">Are the colours accurate in photos? <i class="fas fa-chevron-down"></i></h4><div class="faq-answer"><p>We try our best to represent colours accurately. Slight variations may occur due to screen settings and natural lighting during photoshoots.</p></div></div>
+    <div class="faq-item"><h4 onclick="toggleFaq(this)">Do you ship internationally? <i class="fas fa-chevron-down"></i></h4><div class="faq-answer"><p>Currently we ship within India only. International shipping will be launched soon.</p></div></div>
+    <div class="faq-item"><h4 onclick="toggleFaq(this)">How to choose the right size? <i class="fas fa-chevron-down"></i></h4><div class="faq-answer"><p>Use our size guide on each product page. If between sizes, we recommend sizing up. Our sizes run XS–6XL for most categories.</p></div></div>
+  </div>
+</div>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script>
+function toggleFaq(el) {
+  const ans = el.nextElementSibling;
+  const icon = el.querySelector('i');
+  const isOpen = ans.style.display === 'block';
+  document.querySelectorAll('.faq-answer').forEach(a => a.style.display = 'none');
+  document.querySelectorAll('.faq-item h4 i').forEach(i => i.className = 'fas fa-chevron-down');
+  if (!isOpen) { ans.style.display = 'block'; icon.className = 'fas fa-chevron-up'; }
+}
+</script>
+</body>
+</html>

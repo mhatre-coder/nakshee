@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Search Results')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="breadcrumb-bar">
+  <div class="container">
+    <a th:href="@{/}">Home</a> <span>/</span> <span>Search</span>
+  </div>
+</div>
+
+<div class="container search-results-page">
+  <div class="search-results-header">
+    <h2 th:if="${not #strings.isEmpty(query)}">
+      Search results for: <em th:text="'&quot;' + ${query} + '&quot;'">"query"</em>
+    </h2>
+    <h2 th:if="${#strings.isEmpty(query)}">All Products</h2>
+    <p class="product-count" th:text="${products.totalElements} + ' results found'"></p>
+  </div>
+
+  <div th:if="${products.totalElements == 0}" class="empty-state">
+    <i class="fas fa-search"></i>
+    <h3>No results found</h3>
+    <p th:text="'Sorry, we couldn\'t find anything for &quot;' + ${query} + '&quot;'"></p>
+    <p>Try different keywords or browse our categories below:</p>
+    <div class="suggested-categories">
+      <a th:each="cat : ${navCategories}" th:href="@{/collections/{s}(s=${cat.slug})}"
+         class="badge-link" th:text="${cat.name}">Category</a>
+    </div>
+  </div>
+
+  <div class="products-grid" th:if="${products.totalElements > 0}">
+    <div th:each="product : ${products.content}" class="product-card">
+      <div class="product-img-wrap">
+        <a th:href="@{/products/{slug}(slug=${product.slug})}">
+          <img th:src="${product.primaryImage}" th:alt="${product.name}" loading="lazy"/>
+        </a>
+        <div class="product-badges">
+          <span class="badge badge-new" th:if="${product.newArrival}">New</span>
+          <span class="badge badge-discount"
+                th:if="${product.discountPercentage > 0}"
+                th:text="${product.discountPercentage} + '% Off'"></span>
+        </div>
+      </div>
+      <div class="product-info">
+        <p class="product-category" th:text="${product.category?.name}">Category</p>
+        <h3 class="product-name">
+          <a th:href="@{/products/{slug}(slug=${product.slug})}" th:text="${product.name}">Name</a>
+        </h3>
+        <div class="product-price">
+          <span class="price" th:text="'₹' + ${product.price}">₹999</span>
+          <span class="mrp" th:if="${product.mrp != null}" th:text="'₹' + ${product.mrp}">₹1299</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Shipping Policy')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<div class="page-hero" style="background:linear-gradient(135deg,#f8e8d0,#f0d0a0)">
+  <h1>Shipping Policy</h1>
+</div>
+<div class="static-page container policy-page">
+  <h2>Delivery Information</h2>
+  <p>At Nakshee, we want your shopping experience to be smooth and delightful. Here's everything you need to know about our shipping.</p>
+  <h3>Delivery Timeline</h3>
+  <ul><li><strong>Metro Cities:</strong> 3–5 business days</li><li><strong>Tier-2 &amp; 3 Cities:</strong> 5–7 business days</li><li><strong>Remote Areas:</strong> 7–10 business days</li></ul>
+  <h3>Shipping Charges</h3>
+  <ul><li>Orders above ₹999: <strong>FREE Delivery</strong></li><li>Orders below ₹999: ₹49 flat shipping fee</li><li>COD Orders: Additional ₹49 COD handling fee</li></ul>
+  <h3>Tracking</h3>
+  <p>Once your order ships, you'll receive an email and SMS with a tracking link. You can also track via My Account → My Orders.</p>
+  <h3>Shipping Partners</h3>
+  <p>We use trusted logistics partners like Delhivery, Blue Dart, and Xpressbees for fast and secure delivery.</p>
+</div>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

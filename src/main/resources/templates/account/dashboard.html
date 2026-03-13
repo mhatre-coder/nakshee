@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='My Account')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="account-layout container">
+  <!-- Sidebar -->
+  <aside class="account-sidebar">
+    <div class="account-avatar">
+      <div class="avatar-circle" th:text="${user.firstName.substring(0,1)}">P</div>
+      <div>
+        <strong th:text="${user.fullName}">Priya Sharma</strong>
+        <p th:text="${user.email}">priya@email.com</p>
+      </div>
+    </div>
+    <nav class="account-nav">
+      <a th:href="@{/account}" class="account-nav-link active">
+        <i class="fas fa-tachometer-alt"></i> Dashboard
+      </a>
+      <a th:href="@{/account/orders}" class="account-nav-link">
+        <i class="fas fa-box"></i> My Orders
+      </a>
+      <a th:href="@{/account/wishlist}" class="account-nav-link">
+        <i class="far fa-heart"></i> Wishlist
+      </a>
+      <a th:href="@{/account/profile}" class="account-nav-link">
+        <i class="fas fa-user-edit"></i> Profile Settings
+      </a>
+      <a th:href="@{/logout}" class="account-nav-link logout-link">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="account-main">
+    <h2>Welcome back, <span th:text="${user.firstName}">Priya</span>! 👋</h2>
+
+    <!-- Stats cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <i class="fas fa-box"></i>
+        <div>
+          <strong th:text="${orders.size()}">0</strong>
+          <p>Total Orders</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <i class="far fa-heart"></i>
+        <div>
+          <strong th:text="${user.wishlist.size()}">0</strong>
+          <p>Wishlist Items</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-map-marker-alt"></i>
+        <div>
+          <strong th:text="${user.addresses.size()}">0</strong>
+          <p>Saved Addresses</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent orders -->
+    <div class="recent-orders-section">
+      <div class="section-header-inline">
+        <h3>Recent Orders</h3>
+        <a th:href="@{/account/orders}" class="view-all-link">View All</a>
+      </div>
+      <div th:if="${#lists.isEmpty(orders)}" class="empty-state-small">
+        <p>You haven't placed any orders yet.</p>
+        <a th:href="@{/}" class="btn-primary-sm">Start Shopping</a>
+      </div>
+      <div th:each="order, iter : ${orders}" th:if="${iter.index < 5}" class="order-row">
+        <div class="order-row-left">
+          <div class="order-thumb">
+            <img th:src="${order.items[0].product.primaryImage}" alt="Product"/>
+          </div>
+          <div>
+            <strong th:text="${order.orderNumber}">NK20240101</strong>
+            <p th:text="${#temporals.format(order.createdAt,'dd MMM yyyy')}">01 Jan 2024</p>
+            <p th:text="${order.items.size()} + ' item(s)'">2 item(s)</p>
+          </div>
+        </div>
+        <div class="order-row-right">
+          <span th:class="'order-status status-' + ${#strings.toLowerCase(order.status)}"
+                th:text="${order.status}">PLACED</span>
+          <strong th:text="'₹' + ${order.finalAmount}">₹999</strong>
+          <a th:href="@{/account/orders/{id}(id=${order.id})}" class="btn-link-small">Details</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

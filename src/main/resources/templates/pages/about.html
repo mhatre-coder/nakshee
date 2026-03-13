@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='About Us')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<div class="page-hero" style="background:linear-gradient(135deg,#f8e8d0,#f0d0a0)">
+  <h1>About Nakshee</h1>
+  <p>Crafting stories through fashion</p>
+</div>
+<div class="static-page container">
+  <div class="about-grid">
+    <div>
+      <h2>Our Story</h2>
+      <p>Nakshee was born from a passion for celebrating the beauty of Indian women through timeless fashion. We believe every woman deserves to feel confident, graceful, and uniquely herself.</p>
+      <p>With a carefully curated range of kurta sets, suits, sarees, lehengas, and more, Nakshee brings together the richness of Indian craftsmanship with contemporary sensibilities.</p>
+      <h2>Our Promise</h2>
+      <ul class="about-list">
+        <li><i class="fas fa-check"></i> Premium quality fabrics sourced ethically</li>
+        <li><i class="fas fa-check"></i> Designs that celebrate every body type</li>
+        <li><i class="fas fa-check"></i> Affordable luxury for the modern Indian woman</li>
+        <li><i class="fas fa-check"></i> Fast delivery &amp; easy returns</li>
+      </ul>
+    </div>
+    <div>
+      <img src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=500&q=80" alt="Nakshee" style="width:100%;border-radius:12px"/>
+    </div>
+  </div>
+  <div class="values-grid">
+    <div class="value-card"><i class="fas fa-leaf"></i><h3>Sustainable</h3><p>Eco-friendly fabrics &amp; responsible manufacturing</p></div>
+    <div class="value-card"><i class="fas fa-heart"></i><h3>Inclusive</h3><p>Sizes XS to 6XL — fashion for every body</p></div>
+    <div class="value-card"><i class="fas fa-star"></i><h3>Quality First</h3><p>Every piece is quality checked before it reaches you</p></div>
+    <div class="value-card"><i class="fas fa-users"></i><h3>Community</h3><p>Building a community of empowered women</p></div>
+  </div>
+</div>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Login')}"></head>
+<body class="auth-page">
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-logo"><a th:href="@{/}">Nakshee</a></div>
+    <h2>Welcome Back</h2>
+    <p class="auth-subtitle">Login to your Nakshee account</p>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-error" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+    <div class="alert alert-success" th:if="${logoutMsg}" th:text="${logoutMsg}"></div>
+
+    <form th:action="@{/login}" method="post" class="auth-form">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <div class="input-icon-wrap">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="email" name="username" placeholder="you@example.com"
+                 class="form-control" required autocomplete="email"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-icon-wrap">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="password" name="password" placeholder="Enter your password"
+                 class="form-control" required autocomplete="current-password"/>
+          <button type="button" class="password-toggle" onclick="togglePassword('password')">
+            <i class="fas fa-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-row-between">
+        <label class="checkbox-label">
+          <input type="checkbox" name="remember-me"/> Remember me
+        </label>
+        <a href="#" class="forgot-link">Forgot Password?</a>
+      </div>
+
+      <button type="submit" class="btn-primary btn-full">Login</button>
+    </form>
+
+    <div class="auth-divider"><span>or continue with</span></div>
+    <div class="social-auth">
+      <button class="btn-social btn-google" onclick="return false;">
+        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" width="18"/> Google
+      </button>
+      <button class="btn-social btn-phone" onclick="return false;">
+        <i class="fas fa-mobile-alt"></i> Phone OTP
+      </button>
+    </div>
+
+    <p class="auth-switch">Don't have an account? <a th:href="@{/register}">Create Account</a></p>
+  </div>
+
+  <div class="auth-brand-side">
+    <img src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80" alt="Nakshee Fashion"/>
+    <div class="auth-brand-text">
+      <h3>Your Style, Your Story</h3>
+      <p>Discover the finest Indian ethnic wear, curated just for you.</p>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script>
+  function togglePassword(id) {
+    const inp = document.getElementById(id);
+    const icon = document.getElementById('eyeIcon');
+    if (inp.type === 'password') { inp.type = 'text'; icon.className = 'fas fa-eye-slash'; }
+    else { inp.type = 'password'; icon.className = 'fas fa-eye'; }
+  }
+</script>
+</body>
+</html>

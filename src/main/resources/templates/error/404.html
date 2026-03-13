@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Page Not Found')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<div class="error-page container">
+  <div class="error-card">
+    <div class="error-code">404</div>
+    <h1>Oops! Page Not Found</h1>
+    <p>We couldn't find the page you were looking for. It may have been moved or doesn't exist.</p>
+    <div class="error-actions">
+      <a th:href="@{/}" class="btn-primary">Go to Homepage</a>
+      <a th:href="@{/collections/new-arrivals}" class="btn-outline">Browse Collections</a>
+    </div>
+  </div>
+</div>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<style>
+  .error-page { padding: 80px 20px; max-width: 600px; margin: 0 auto; text-align: center; }
+  .error-card { background: #fff; border-radius: 16px; padding: 60px 40px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+  .error-code { font-size: 6rem; font-weight: 900; color: #f0d0d0; font-family: 'Playfair Display', serif; line-height: 1; margin-bottom: 16px; }
+  .error-card h1 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 12px; color: #8B1A1A; }
+  .error-card p { color: #666; margin-bottom: 28px; }
+  .error-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+</style>
+</body>
+</html>

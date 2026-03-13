@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Checkout')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="breadcrumb-bar">
+  <div class="container">
+    <a th:href="@{/}">Home</a> <span>/</span>
+    <a th:href="@{/cart}">Cart</a> <span>/</span>
+    <span>Checkout</span>
+  </div>
+</div>
+
+<div class="checkout-layout container">
+  <form th:action="@{/checkout/place-order}" method="post" id="checkoutForm">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+    <!-- LEFT COLUMN -->
+    <div class="checkout-left">
+
+      <!-- Steps indicator -->
+      <div class="checkout-steps">
+        <div class="step active"><span>1</span> Address</div>
+        <div class="step-line"></div>
+        <div class="step"><span>2</span> Payment</div>
+        <div class="step-line"></div>
+        <div class="step"><span>3</span> Confirm</div>
+      </div>
+
+      <!-- Saved Addresses -->
+      <div class="checkout-section" th:if="${not #lists.isEmpty(addresses)}">
+        <h3><i class="fas fa-map-marker-alt"></i> Saved Addresses</h3>
+        <div th:each="addr : ${addresses}" class="address-option">
+          <label class="address-label">
+            <input type="radio" name="addressId" th:value="${addr.id}" required/>
+            <div class="address-card">
+              <strong th:text="${addr.name}">Name</strong>
+              <p th:text="${addr.line1 + ', ' + (addr.line2 != null ? addr.line2 + ', ' : '') + addr.city}">Address</p>
+              <p th:text="${addr.state + ' - ' + addr.pincode}">State PIN</p>
+              <p><i class="fas fa-phone"></i> <span th:text="${addr.phone}">Phone</span></p>
+            </div>
+          </label>
+        </div>
+        <a href="#newAddressForm" class="btn-link-small" onclick="toggleNewAddress()">
+          + Add New Address
+        </a>
+      </div>
+
+      <!-- New Address Form -->
+      <div class="checkout-section" id="newAddressForm"
+           th:classappend="${#lists.isEmpty(addresses)} ? '' : ' hidden'">
+        <h3><i class="fas fa-plus"></i> Delivery Address</h3>
+        <div class="form-row-two">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" name="name" th:value="${user.fullName}"
+                   placeholder="Full name" class="form-control" id="newName"/>
+          </div>
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="tel" name="phone" th:value="${user.phone}"
+                   placeholder="+91 XXXXX XXXXX" class="form-control" id="newPhone"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Address Line 1 *</label>
+          <input type="text" name="line1" placeholder="House/Flat No., Building name, Street"
+                 class="form-control" id="newLine1"/>
+        </div>
+        <div class="form-group">
+          <label>Address Line 2</label>
+          <input type="text" name="line2" placeholder="Area, Landmark (optional)"
+                 class="form-control"/>
+        </div>
+        <div class="form-row-three">
+          <div class="form-group">
+            <label>City *</label>
+            <input type="text" name="city" placeholder="City" class="form-control" id="newCity"/>
+          </div>
+          <div class="form-group">
+            <label>State *</label>
+            <select name="state" class="form-control">
+              <option value="">Select State</option>
+              <option>Delhi</option><option>Maharashtra</option><option>Karnataka</option>
+              <option>Tamil Nadu</option><option>Uttar Pradesh</option><option>Gujarat</option>
+              <option>Rajasthan</option><option>West Bengal</option><option>Telangana</option>
+              <option>Kerala</option><option>Punjab</option><option>Haryana</option>
+              <option>Madhya Pradesh</option><option>Bihar</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>PIN Code *</label>
+            <input type="text" name="pincode" placeholder="6-digit PIN" class="form-control"
+                   maxlength="6" id="newPin"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Method -->
+      <div class="checkout-section">
+        <h3><i class="fas fa-credit-card"></i> Payment Method</h3>
+        <div class="payment-options">
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="COD" checked/>
+            <div class="payment-card">
+              <i class="fas fa-truck"></i>
+              <div>
+                <strong>Cash on Delivery</strong>
+                <p>Pay when your order arrives</p>
+              </div>
+            </div>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="UPI"/>
+            <div class="payment-card">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/e/e1/UPI-Logo-vector.svg"
+                   alt="UPI" height="24"/>
+              <div>
+                <strong>UPI</strong>
+                <p>PhonePe, Google Pay, Paytm</p>
+              </div>
+            </div>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="CARD"/>
+            <div class="payment-card">
+              <i class="fas fa-credit-card"></i>
+              <div>
+                <strong>Credit / Debit Card</strong>
+                <p>Visa, Mastercard, Rupay</p>
+              </div>
+            </div>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="ONLINE"/>
+            <div class="payment-card">
+              <i class="fas fa-university"></i>
+              <div>
+                <strong>Net Banking</strong>
+                <p>All major banks supported</p>
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN - Order summary -->
+    <div class="checkout-right">
+      <div class="order-summary-card sticky-summary">
+        <h3>Order Summary</h3>
+        <div class="summary-items">
+          <div th:each="item : ${cart.items}" class="summary-item">
+            <div class="summary-item-img">
+              <img th:src="${item.product.primaryImage}" th:alt="${item.product.name}"/>
+              <span class="qty-badge" th:text="${item.quantity}">1</span>
+            </div>
+            <div class="summary-item-info">
+              <p th:text="${item.product.name}">Product</p>
+              <small th:if="${item.size}" th:text="'Size: ' + ${item.size}">M</small>
+            </div>
+            <span th:text="'₹' + ${item.itemTotal}">₹999</span>
+          </div>
+        </div>
+        <hr/>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span th:text="'₹' + ${cart.subtotal}">₹999</span>
+        </div>
+        <div class="summary-row discount-row">
+          <span>Discount</span>
+          <span class="green" th:text="'−₹' + ${cart.totalDiscount}">−₹0</span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery</span>
+          <span th:if="${cart.subtotal.compareTo(T(java.math.BigDecimal).valueOf(999)) >= 0}" class="green">FREE</span>
+          <span th:if="${cart.subtotal.compareTo(T(java.math.BigDecimal).valueOf(999)) < 0}">₹49</span>
+        </div>
+        <hr/>
+        <div class="summary-row total-row">
+          <strong>Total</strong>
+          <strong th:text="'₹' + ${cart.subtotal}">₹999</strong>
+        </div>
+        <button type="submit" class="btn-checkout">
+          Place Order <i class="fas fa-arrow-right"></i>
+        </button>
+        <p class="checkout-note"><i class="fas fa-shield-alt"></i> Your data is safe with 256-bit encryption</p>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script>
+  function toggleNewAddress() {
+    const el = document.getElementById('newAddressForm');
+    el.classList.toggle('hidden');
+  }
+</script>
+</body>
+</html>

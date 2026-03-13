@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Return Policy')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<div class="page-hero" style="background:linear-gradient(135deg,#e8d5f0,#d0b0e8)">
+  <h1>Return &amp; Exchange Policy</h1>
+</div>
+<div class="static-page container policy-page">
+  <div class="policy-highlight"><i class="fas fa-undo-alt"></i> <strong>7-Day Easy Returns</strong> — No questions asked for most products</div>
+  <h2>How to Return</h2>
+  <ol><li>Login to your account and go to <strong>My Orders</strong></li><li>Select the order and click "Return/Exchange"</li><li>Choose items and reason</li><li>Schedule a pickup (we'll arrange it for free)</li><li>Refund processed within 5–7 business days</li></ol>
+  <h3>Return Conditions</h3>
+  <ul><li>Items must be unused, unwashed, and in original condition</li><li>All original tags must be intact</li><li>Return request must be raised within 7 days of delivery</li></ul>
+  <h3>Non-Returnable Items</h3>
+  <ul><li>Jewellery and accessories</li><li>Items marked "Final Sale"</li><li>Customised/altered products</li><li>Innerwear and loungewear (hygiene reasons)</li></ul>
+  <h3>Refund Timeline</h3>
+  <ul><li>Bank Transfer / UPI: 5–7 business days after pickup</li><li>Nakshee Wallet Credit: Within 24 hours of pickup</li><li>COD Orders: Refunded via bank transfer (NEFT)</li></ul>
+</div>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

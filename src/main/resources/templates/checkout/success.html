@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Order Placed!')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="success-container container">
+  <div class="success-card">
+    <div class="success-icon">
+      <i class="fas fa-check-circle"></i>
+    </div>
+    <h1>Order Placed Successfully!</h1>
+    <p class="success-sub">Thank you for shopping with <strong>Nakshee</strong>!</p>
+
+    <div class="order-number-box" th:if="${orderNumber}">
+      <p>Your Order Number</p>
+      <strong th:text="${orderNumber}">NK20240101XXXXX</strong>
+    </div>
+
+    <div class="success-details">
+      <div class="success-detail-item">
+        <i class="fas fa-envelope"></i>
+        <p>Confirmation sent to your email</p>
+      </div>
+      <div class="success-detail-item">
+        <i class="fas fa-truck"></i>
+        <p>Expected delivery in 5–7 business days</p>
+      </div>
+      <div class="success-detail-item">
+        <i class="fas fa-undo-alt"></i>
+        <p>Easy returns within 7 days</p>
+      </div>
+    </div>
+
+    <div class="success-actions">
+      <a th:href="@{/account/orders}" class="btn-primary">Track Order</a>
+      <a th:href="@{/}" class="btn-outline">Continue Shopping</a>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

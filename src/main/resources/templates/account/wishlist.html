@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='My Wishlist')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: announcementBar}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<div class="account-layout container">
+  <aside class="account-sidebar">
+    <nav class="account-nav">
+      <a th:href="@{/account}" class="account-nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a th:href="@{/account/orders}" class="account-nav-link"><i class="fas fa-box"></i> My Orders</a>
+      <a th:href="@{/account/wishlist}" class="account-nav-link active"><i class="far fa-heart"></i> Wishlist</a>
+      <a th:href="@{/account/profile}" class="account-nav-link"><i class="fas fa-user-edit"></i> Profile</a>
+      <a th:href="@{/logout}" class="account-nav-link logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+  <main class="account-main">
+    <h2>My Wishlist <span th:text="'(' + ${#sets.size(wishlist)} + ')'"></span></h2>
+    <div th:if="${#sets.isEmpty(wishlist)}" class="empty-state-small">
+      <i class="far fa-heart"></i>
+      <p>Your wishlist is empty.</p>
+      <a th:href="@{/}" class="btn-primary-sm">Browse Products</a>
+    </div>
+    <div class="products-grid" th:if="${not #sets.isEmpty(wishlist)}">
+      <div th:each="product : ${wishlist}" class="product-card">
+        <div class="product-img-wrap">
+          <a th:href="@{/products/{slug}(slug=${product.slug})}">
+            <img th:src="${product.primaryImage}" th:alt="${product.name}" loading="lazy"/>
+          </a>
+          <div class="product-actions">
+            <form th:action="@{/account/wishlist/toggle}" method="post">
+              <input type="hidden" name="productId" th:value="${product.id}"/>
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+              <button type="submit" class="btn-wishlist active" title="Remove from Wishlist">
+                <i class="fas fa-heart"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="product-info">
+          <p class="product-category" th:text="${product.category?.name}">Category</p>
+          <h3 class="product-name">
+            <a th:href="@{/products/{slug}(slug=${product.slug})}" th:text="${product.name}">Name</a>
+          </h3>
+          <div class="product-price">
+            <span class="price" th:text="'₹' + ${product.price}">₹999</span>
+            <span class="mrp" th:if="${product.mrp != null}" th:text="'₹' + ${product.mrp}">₹1299</span>
+          </div>
+        </div>
+        <form th:action="@{/cart/add}" method="post" class="add-to-cart-form">
+          <input type="hidden" name="productId" th:value="${product.id}"/>
+          <input type="hidden" name="size" value="M"/>
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+          <button type="submit" class="btn-add-cart">Move to Cart</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
